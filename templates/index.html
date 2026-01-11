@@ -1,0 +1,433 @@
+<!-- BERT Question Answering System - Frontend UI -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BERT Question Answering System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 1.05em;
+        }
+        
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            resize: vertical;
+        }
+        
+        textarea {
+            min-height: 150px;
+        }
+        
+        textarea:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 14px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-predict {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-predict:active {
+            transform: translateY(0);
+        }
+        
+        .btn-clear {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-clear:hover {
+            background: #e0e0e0;
+        }
+        
+        .result-section {
+            margin-top: 40px;
+            display: none;
+        }
+        
+        .result-section.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .result-title {
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .answer-text {
+            font-size: 1.3em;
+            color: #333;
+            font-weight: 600;
+            word-wrap: break-word;
+        }
+        
+        .confidence {
+            margin-top: 12px;
+            font-size: 0.95em;
+            color: #666;
+        }
+        
+        .confidence-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background: #fee;
+            border-left-color: #f00;
+            color: #c00;
+        }
+        
+        .success {
+            background: #efe;
+            border-left-color: #0a0;
+        }
+        
+        .candidates {
+            margin-top: 20px;
+        }
+        
+        .candidates-title {
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #666;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        .candidate-item {
+            padding: 10px 15px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        
+        .candidate-text {
+            color: #333;
+            margin-bottom: 4px;
+        }
+        
+        .candidate-confidence {
+            color: #999;
+            font-size: 0.85em;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #666;
+            font-size: 0.9em;
+            border-top: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 BERT Question Answering</h1>
+            <p>Fine-tuned transformer model for extractive question answering</p>
+        </div>
+        
+        <div class="content">
+            <form id="qaForm" onsubmit="handleSubmit(event)">
+                <div class="form-group">
+                    <label for="context">📖 Context / Passage:</label>
+                    <textarea 
+                        id="context" 
+                        placeholder="Enter the context or passage here..."
+                        required
+                    ></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="question">❓ Question:</label>
+                    <input 
+                        type="text" 
+                        id="question" 
+                        placeholder="Enter your question here..."
+                        required
+                    >
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit" class="btn-predict">Get Answer</button>
+                    <button type="button" class="btn-clear" onclick="clearForm()">Clear</button>
+                </div>
+            </form>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing context and finding answer...</p>
+            </div>
+            
+            <div class="result-section" id="resultSection">
+                <div class="result-box" id="resultBox">
+                    <div class="result-title">Predicted Answer</div>
+                    <div class="answer-text" id="answerText"></div>
+                    
+                    <div class="confidence" id="confidenceSection">
+                        <span>Confidence Score: <strong id="confidenceScore">0.00</strong></span>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="confidenceFill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="candidates" id="candidatesSection" style="display:none;">
+                    <div class="candidates-title">📋 Alternative Candidates</div>
+                    <div id="candidatesList"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>🎓 NLP Assignment | BITS Pilani M.Tech AIML</p>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = '/api';
+        
+        async function handleSubmit(event) {
+            event.preventDefault();
+            
+            const context = document.getElementById('context').value.trim();
+            const question = document.getElementById('question').value.trim();
+            
+            if (!context || !question) {
+                alert('Please fill in both context and question');
+                return;
+            }
+            
+            // Show loading state
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('resultSection').classList.remove('show');
+            
+            try {
+                const response = await fetch(`${API_BASE}/predict`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        context: context,
+                        question: question
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    displayResult(data);
+                } else {
+                    displayError(data.message || 'An error occurred');
+                }
+            } catch (error) {
+                displayError(error.message);
+            } finally {
+                document.getElementById('loading').classList.remove('show');
+            }
+        }
+        
+        function displayResult(data) {
+            const resultBox = document.getElementById('resultBox');
+            resultBox.classList.remove('error');
+            resultBox.classList.add('success');
+            
+            // Set answer
+            document.getElementById('answerText').textContent = data.answer;
+            
+            // Set confidence
+            const confidence = (data.confidence * 100).toFixed(2);
+            document.getElementById('confidenceScore').textContent = confidence;
+            document.getElementById('confidenceFill').style.width = confidence + '%';
+            
+            // Display candidates if available
+            if (data.candidates && data.candidates.length > 0) {
+                const candidatesList = document.getElementById('candidatesList');
+                candidatesList.innerHTML = '';
+                
+                data.candidates.forEach((candidate, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'candidate-item';
+                    div.innerHTML = `
+                        <div class="candidate-text"><strong>#${index + 1}:</strong> ${candidate.text}</div>
+                        <div class="candidate-confidence">Confidence: ${(candidate.confidence * 100).toFixed(2)}%</div>
+                    `;
+                    candidatesList.appendChild(div);
+                });
+                
+                document.getElementById('candidatesSection').style.display = 'block';
+            } else {
+                document.getElementById('candidatesSection').style.display = 'none';
+            }
+            
+            // Show result
+            document.getElementById('resultSection').classList.add('show');
+        }
+        
+        function displayError(message) {
+            const resultBox = document.getElementById('resultBox');
+            resultBox.classList.add('error');
+            resultBox.classList.remove('success');
+            
+            document.getElementById('answerText').textContent = `Error: ${message}`;
+            document.getElementById('confidenceSection').style.display = 'none';
+            document.getElementById('candidatesSection').style.display = 'none';
+            document.getElementById('resultSection').classList.add('show');
+        }
+        
+        function clearForm() {
+            document.getElementById('qaForm').reset();
+            document.getElementById('resultSection').classList.remove('show');
+            document.getElementById('loading').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
